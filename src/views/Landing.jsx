@@ -3,11 +3,12 @@ import { COLORS, FONTS, TYPE } from "../ui/theme.js";
 import { GlowCard, BrandMark, LinkButton, AppIcon, LetterDemo, Button } from "../ui/components.jsx";
 import { PLANS } from "../lib/plans.js";
 import { heroPriceLine } from "../lib/heroPrice.js";
-import { formatAwardTotal } from "../lib/catalogStats.js";
+import { formatAwardTotal, newListingsHeadline } from "../lib/catalogStats.js";
 import { track } from "../analytics.js";
 
 export default function Landing() {
   const { isMobile, reducedMotion, profile, authUser, setShowAuthModal, setAuthMode, setLegalModal, checkoutLoading, setView, handleCheckout, setPendingPlan, handleSignOut, catalogReady, catalogStats, catalogCount, lastCheckedLabel } = useApp();
+  const newHeadline = catalogStats ? newListingsHeadline(catalogStats.added) : null;
   return (
         <main id="main" style={{ minHeight: "100vh" }}>
           {/* Landing Nav */}
@@ -108,6 +109,7 @@ export default function Landing() {
             {[
               { val: catalogCount, label: "Scholarships tracked" },
               { val: catalogStats ? formatAwardTotal(catalogStats.openAwards) : null, label: "In open awards" },
+              ...(newHeadline ? [{ val: `+${newHeadline.count}`, label: newHeadline.thisQuarter ? "New this quarter" : `New in ${newHeadline.label}` }] : []),
               { val: catalogReady ? (lastCheckedLabel || "Monthly") : null, label: lastCheckedLabel ? "Listings last checked" : "Listing checks" },
             ].map((s, i) => (
               <div key={i} style={{ textAlign: "center", minWidth: 120 }}>
