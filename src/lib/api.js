@@ -96,6 +96,7 @@ export function mapScholarshipRow(r) {
     amount: r.amount || "Varies", needBased: r.need_based || "",
     country: r.country || "US", state: r.state || "",
     linkStatus: r.link_status || "", linkVerifiedAt: r.link_verified_at || null,
+    addedAt: r.added_at || null,
   };
 }
 

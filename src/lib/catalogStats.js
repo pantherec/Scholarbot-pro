@@ -54,6 +54,45 @@ export function namesPastCycle(deadline, now = new Date()) {
   return end < today;
 }
 
+// How many listings MeritLaunch added in each calendar quarter, from the date each
+// listing was added (`addedAt`). Listings that were in the catalog before we began
+// recording the date have none, so they are never counted: the first quarter shown
+// is the first one we can vouch for, and `since` says when counting began.
+export function quarterOf(date) {
+  const d = new Date(date);
+  if (isNaN(d)) return null;
+  const q = Math.floor(d.getUTCMonth() / 3) + 1;
+  return { key: `${d.getUTCFullYear()}-Q${q}`, label: `Q${q} ${d.getUTCFullYear()}` };
+}
+
+export function addedByQuarter(rows, now = new Date()) {
+  const byKey = new Map();
+  let since = null;
+  for (const r of rows) {
+    if (!r.addedAt) continue;
+    const t = new Date(r.addedAt);
+    const q = quarterOf(t);
+    if (!q) continue;
+    const e = byKey.get(q.key) || { ...q, count: 0 };
+    e.count++;
+    byKey.set(q.key, e);
+    if (!since || t < since) since = t;
+  }
+  const list = [...byKey.values()].sort((a, b) => b.key.localeCompare(a.key));
+  const current = quarterOf(now);
+  const thisQuarter = byKey.get(current.key)?.count || 0;
+  return { list, thisQuarter, currentKey: current.key, currentLabel: current.label, since };
+}
+
+// The one line the landing page and dashboard show. This quarter when it has
+// listings; otherwise the latest quarter that did, so the number is never a bare 0.
+export function newListingsHeadline(added) {
+  if (!added || added.list.length === 0) return null;
+  if (added.thisQuarter > 0) return { count: added.thisQuarter, label: added.currentLabel, thisQuarter: true };
+  const latest = added.list[0];
+  return { count: latest.count, label: latest.label, thisQuarter: false };
+}
+
 export function computeCatalogStats(rows, now = new Date()) {
   let total = 0, withAmount = 0, openAwards = 0, openWithAmount = 0, lastChecked = null;
   for (const r of rows) {
@@ -68,7 +107,7 @@ export function computeCatalogStats(rows, now = new Date()) {
       if (!isNaN(t) && (!lastChecked || t > lastChecked)) lastChecked = t;
     }
   }
-  return { count: rows.length, totalAwards: total, withAmount, openAwards, openWithAmount, lastChecked };
+  return { count: rows.length, totalAwards: total, withAmount, openAwards, openWithAmount, lastChecked, added: addedByQuarter(rows, now) };
 }
 
 // "$11.5M+" (rounded DOWN so the "+" stays true).

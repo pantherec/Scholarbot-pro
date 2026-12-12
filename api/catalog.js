@@ -10,7 +10,7 @@ const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_KEY || process.env.SUPABASE_
   || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp1ZGN6c2VwdmtqYmpnb21naWx6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEwMjcyMjUsImV4cCI6MjA4NjYwMzIyNX0.cyslrHtWjzvvmZfdQHWdP5xIMfP2xkYltdwMKCpNG2w";
 
 // Exactly the columns mapScholarshipRow() in src/lib/api.js reads.
-export const CATALOG_COLUMNS = "id,name,criteria,link,deadline,amount,need_based,country,state,link_status,link_verified_at";
+export const CATALOG_COLUMNS = "id,name,criteria,link,deadline,amount,need_based,country,state,link_status,link_verified_at,added_at";
 const PAGE = 1000;
 
 let _client;

@@ -5,9 +5,12 @@ import { supabase } from "../lib/api.js";
 import { GlowCard, AppIcon, Button, SectionHeader } from "../ui/components.jsx";
 import { pickNextMatch } from "./matchOrder.js";
 import { track } from "../analytics.js";
+import { newListingsHeadline } from "../lib/catalogStats.js";
 
 export default function Dashboard() {
-  const { profile, scholarshipDB, matchResults, emailOptOut, setEmailOptOut, setSelectedScholarship, savedLetters, trackedApps, deadlineAlerts, setDeadlineAlerts, setScholarshipInputMode, authUser, setView, notify, trackApplication, profileCompletion, runMatching, parseDeadline, catalogReady, catalogCount, lastCheckedLabel } = useApp();
+  const { profile, scholarshipDB, matchResults, emailOptOut, setEmailOptOut, setSelectedScholarship, savedLetters, trackedApps, deadlineAlerts, setDeadlineAlerts, setScholarshipInputMode, authUser, setView, notify, trackApplication, profileCompletion, runMatching, parseDeadline, catalogReady, catalogCount, lastCheckedLabel, catalogStats } = useApp();
+  const added = catalogStats?.added;
+  const newHeadline = newListingsHeadline(added);
               const liveTracked = trackedApps
                 .map(a => ({ ...a, dl: parseDeadline(a.deadline) }))
                 .filter(a => a.dl.days !== null && a.dl.days >= 0 && !["submitted", "accepted", "rejected"].includes(a.status))
@@ -66,7 +69,8 @@ export default function Dashboard() {
                 <div className="dash-stats" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 20 }}>
                   {[
                     // Empty tiles coach toward their full state instead of shrugging "0".
-                    { label: "Scholarships", value: catalogCount || "...", color: COLORS.gold, icon: "search", go: () => setView("search") },
+                    { label: "Scholarships", value: catalogCount || "...", color: COLORS.gold, icon: "search", go: () => setView("search"),
+                      hint: newHeadline ? `${newHeadline.count} new ${newHeadline.thisQuarter ? "this quarter" : "in " + newHeadline.label}` : null },
                     { label: "Profile", value: profileCompletion + "%", color: COLORS.teal, icon: "profile", go: () => setView("profile"),
                       hint: profileCompletion === 0 ? "10 minutes unlocks matching" : profileCompletion < 100 ? "Finish to sharpen your matches" : null },
                     { label: "Matches", value: matchResults.length || "—", color: COLORS.gold, icon: "matches", go: () => matchResults.length ? setView("matches") : runMatching(),
@@ -96,10 +100,28 @@ export default function Dashboard() {
                   <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: catalogReady ? COLORS.teal : COLORS.gold, flexShrink: 0 }} />
                   <span>
                     {catalogReady
-                      ? `${catalogCount} scholarships${lastCheckedLabel ? ` · listings last checked ${lastCheckedLabel}` : ""} · closed listings are re-checked monthly for a new cycle`
+                      ? `${catalogCount} scholarships${newHeadline ? ` · ${newHeadline.count} added ${newHeadline.thisQuarter ? "this quarter" : "in " + newHeadline.label}` : ""}${lastCheckedLabel ? ` · listings last checked ${lastCheckedLabel}` : ""} · closed listings are re-checked monthly for a new cycle`
                       : "Loading the latest scholarship list..."}
                   </span>
                 </div>
+
+                {/* New listings by quarter: real counts from each listing's added date */}
+                {added && added.list.length > 0 && (
+                  <div style={{ marginBottom: 28, padding: "16px 18px", background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 10, fontFamily: FONTS.body }}>
+                    <h2 style={{ fontSize: TYPE.md, fontWeight: 400, margin: "0 0 4px", color: COLORS.text, fontFamily: FONTS.heading }}>New scholarships by quarter</h2>
+                    <p style={{ fontSize: TYPE.xs, color: COLORS.textMuted, margin: "0 0 10px", lineHeight: 1.5 }}>We add new awards every month, so a search that came up empty a few weeks ago may not today.</p>
+                    {added.list.slice(0, 4).map(q => (
+                      <div key={q.key} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: TYPE.sm, padding: "3px 0" }}>
+                        <span>{q.label}{q.key === added.currentKey ? " so far" : ""}</span>
+                        <span style={{ color: COLORS.gold }}>+{q.count}</span>
+                      </div>
+                    ))}
+                    {added.since && (
+                      <p style={{ fontSize: TYPE.xs, color: COLORS.textMuted, margin: "8px 0 0" }}>Counted since {added.since.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}.</p>
+                    )}
+                    <div style={{ marginTop: 12 }}><Button onClick={() => setView("search")}>Browse scholarships <AppIcon name="arrowRight" size={16} /></Button></div>
+                  </div>
+                )}
 
                 {/* Deadline Alerts */}
                 {deadlineAlerts.length > 0 && (
