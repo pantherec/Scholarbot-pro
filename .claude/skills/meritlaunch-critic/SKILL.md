@@ -1,18 +1,6 @@
 ---
 name: meritlaunch-critic
-description: >
-  Critical product review of MeritLaunch (meritlaunch.com) by a team of critics who take the
-  contrary view. The critics load the real pages in headless Chrome, run a local build, read the
-  code (including the letter-generation prompts), and judge seven lenses against the best
-  scholarship and student-facing products: visual design and brand, information architecture and
-  layout, core task flow (profile to matches to letter), trust, integrity and copy (the "your own
-  voice, not an essay mill" promise, minors' privacy, true numbers), accessibility and mobile,
-  performance and technical quality, and conversion and commercial readiness. They report to the
-  designing agent with a scorecard, evidence-backed findings, buildable proposals and Key
-  Experience Moment briefs. Use when Corey asks for a critical review of MeritLaunch, "is
-  MeritLaunch professional yet", "what would a parent or student say", "score the scholarship
-  app", "make it feel premium", "run the critic team on MeritLaunch", or "/meritlaunch-critic".
-  Also after a major build wave and before a launch or marketing push. Load meritlaunch-master first.
+description: "Critical product review of MeritLaunch (meritlaunch.com) by a team of contrary critics. They load the real pages in headless Chrome, run a local build, read the code and letter prompts, and score seven lenses against the best student products: design and brand, information architecture, core task flow (profile to matches to letter), trust and copy (your own voice, minors' privacy, true numbers), accessibility and mobile, performance, and conversion. Returns a scorecard, evidence-backed findings, buildable proposals and Key Experience Moment briefs. Use for 'is MeritLaunch professional yet', 'what would a parent or student say', 'score the scholarship app', 'make it feel premium', 'run the critic team', or /meritlaunch-critic, after a build wave and before a launch or marketing push. Load meritlaunch-master first."
 ---
 
 # MeritLaunch critic
